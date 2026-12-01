@@ -26,35 +26,35 @@ Akteure sind Personen oder Systeme **ausserhalb** des Portals.
 
 ### Primäre Akteure
 
-| Akteur | Beschreibung |
-| --- | --- |
-| **Anonymer Besucher** | Nicht angemeldete Person, die die öffentlichen Seiten (Kontakt, Rechtliche Hinweise, Impressum) aufruft. |
-| **Angemeldeter Benutzer** | Authentifizierte Person der Schule (Oberbegriff für die Rollen unten). |
-| **Lehrperson** | Rollen `TeacherRole`, `LessonTeacherRole`, `ClassTeacherRole`. Unterricht, Präsenzkontrolle, Absenzen, Noten. |
-| **Lernende/r** | Rolle `StudentRole`. Eigene Absenzen, Noten, Dossier. |
-| **Stellvertretung (Person)** | Lehrperson, die für eine andere Lehrperson (Holder) die Stellvertretung ausübt. |
-| **Administrator/Leitung** | Rollen/Rechte wie `SubstituteAdministratorRole`, `AbsenceAdministratorRole`, `SchoolLeaderRole`, `DepartmentLeaderRole`, `PersonRight`, `Registration*`, `Reservations`. |
+| Akteur                       | Beschreibung                                                                                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Anonymer Besucher**        | Nicht angemeldete Person, die die öffentlichen Seiten (Kontakt, Rechtliche Hinweise, Impressum) aufruft.                                                                 |
+| **Angemeldeter Benutzer**    | Authentifizierte Person der Schule (Oberbegriff für die Rollen unten).                                                                                                   |
+| **Lehrperson**               | Rollen `TeacherRole`, `LessonTeacherRole`, `ClassTeacherRole`. Unterricht, Präsenzkontrolle, Absenzen, Noten.                                                            |
+| **Lernende/r**               | Rolle `StudentRole`. Eigene Absenzen, Noten, Dossier.                                                                                                                    |
+| **Stellvertretung (Person)** | Lehrperson, die für eine andere Lehrperson (Holder) die Stellvertretung ausübt.                                                                                          |
+| **Administrator/Leitung**    | Rollen/Rechte wie `SubstituteAdministratorRole`, `AbsenceAdministratorRole`, `SchoolLeaderRole`, `DepartmentLeaderRole`, `PersonRight`, `Registration*`, `Reservations`. |
 
 ### Sekundäre (unterstützende) Akteure / Fremdsysteme
 
-| Akteur | Beschreibung |
-| --- | --- |
-| **Evento OAuth-Server** | Identity Provider (Authorization Code Flow mit PKCE, Token-Refresh, Logout, Stellvertretungs-Token). |
-| **Evento REST-API** | Liefert Instanzinformation, Rollen/Berechtigungen, Stellvertretungen und Benachrichtigungen. |
-| **Integrierte Apps** | Micro-Frontends im iFrame (webapp-schulverwaltung, Fotoliste, Noteneingabe, Stellvertretung, Kursausschreibung, Raumreservation, Schulleiter-Personen). |
-| **Browser / Service Worker** | Browser-Speicher (local-/sessionStorage), Web Locks API (Tab-Koordination), PWA/Service Worker, Online-Status. |
+| Akteur                       | Beschreibung                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Evento OAuth-Server**      | Identity Provider (Authorization Code Flow mit PKCE, Token-Refresh, Logout, Stellvertretungs-Token).                                                    |
+| **Evento REST-API**          | Liefert Instanzinformation, Rollen/Berechtigungen, Stellvertretungen und Benachrichtigungen.                                                            |
+| **Integrierte Apps**         | Micro-Frontends im iFrame (webapp-schulverwaltung, Fotoliste, Noteneingabe, Stellvertretung, Kursausschreibung, Raumreservation, Schulleiter-Personen). |
+| **Browser / Service Worker** | Browser-Speicher (local-/sessionStorage), Web Locks API (Tab-Koordination), PWA/Service Worker, Online-Status.                                          |
 
 ## Sachgruppen
 
-| Nr. | Sachgruppe |
-| --- | --- |
-| UC-1 | Authentifizierung & Sitzung |
-| UC-2 | Navigation & Berechtigungen |
-| UC-3 | App-Integration |
-| UC-4 | Stellvertretung |
-| UC-5 | Benachrichtigungen |
+| Nr.  | Sachgruppe                      |
+| ---- | ------------------------------- |
+| UC-1 | Authentifizierung & Sitzung     |
+| UC-2 | Navigation & Berechtigungen     |
+| UC-3 | App-Integration                 |
+| UC-4 | Stellvertretung                 |
+| UC-5 | Benachrichtigungen              |
 | UC-6 | Sprache & Benutzereinstellungen |
-| UC-7 | Öffentliche Inhalte & Betrieb |
+| UC-7 | Öffentliche Inhalte & Betrieb   |
 
 ---
 
@@ -82,19 +82,23 @@ flowchart LR
 **Auslöser:** Aufruf des Portals ohne gültiges Refresh-Token für den benötigten Scope, abgelaufenes oder nicht erneuerbares Token.
 
 **Vorbedingungen:**
+
 - `oAuthServer`, `oAuthPrefix`, `oAuthClientId` und `apiServer` sind in `settings.js` konfiguriert.
 - Benutzer verfügt über einen gültigen Evento-Account.
 
 **Invarianten:**
+
 - Der `code_verifier` verlässt den Browser nie (nur sessionStorage; an den Server wird nur der `code_challenge` gesendet).
 - Tokens sind nie in der URL sichtbar, nachdem die Weiterleitung verarbeitet wurde.
 
 **Nachbedingung / Ergebnis:**
+
 - Access- und Refresh-Token sind im `tokenState` gesetzt und gespeichert (Refresh-Token und Access-Token pro Scope in localStorage; aktuelles Access-Token in sessionStorage unter `CLX.LoginToken`).
 - Die Instanz (`instance_id` aus dem Token) ist in localStorage gemerkt.
 - Das Portal zeigt Header, Inhalt und Footer.
 
 **Standardablauf:**
+
 1. Das Portal bestimmt Scope (aus URL-Parameter `module` bzw. Home) und Sprache (siehe UC-6.03).
 2. Es existiert kein gültiges Refresh-Token → Portal erzeugt `code_verifier`, speichert ihn mit der Redirect-URI im sessionStorage.
 3. Portal leitet zum Authorization-Endpoint (instanzspezifisch, falls Instanz bekannt) mit `clientId`, `redirectUrl`, `culture_info`, `application_scope`, `code_challenge(_method)` weiter.
@@ -104,6 +108,7 @@ flowchart LR
 7. Portal setzt Tokens, merkt die Instanz und navigiert auf die ursprüngliche Redirect-URI (Sprache, Modul, App-Pfad).
 
 **Alternative Abläufe:**
+
 - 2a. Gültiges Refresh-Token vorhanden, aber kein passendes Access-Token → siehe UC-1.03.
 - 6a. Kein Login-State im sessionStorage oder kein `code` → kein Tausch; es wird mit UC-1.02/UC-1.03 fortgefahren.
 - 6b. Tausch schlägt fehl (Fehler vom OAuth-Server) → Anmeldung ist nicht abgeschlossen; Portal rendert keine Inhalte (Fehlschlag).
@@ -140,11 +145,13 @@ flowchart LR
 **Nachbedingung / Ergebnis:** `tokenState.accessToken` entspricht Scope und Sprache der aktuellen App.
 
 **Standardablauf:**
+
 1. Portal prüft, ob das aktuelle Access-Token (sessionStorage) zu Scope und Sprache passt und nicht abgelaufen ist → fertig.
 2. Andernfalls sucht es das pro Scope zwischengespeicherte Access-Token (localStorage); passt es, wird es als aktuell gesetzt (inkl. zugehörigem Refresh-Token).
 3. Andernfalls wird das Access-Token geleert und per UC-1.03 erneuert.
 
 **Alternative Abläufe:**
+
 - 1a. Refresh-Token für den Scope fehlt oder ist abgelaufen → Weiterleitung zum Login (UC-1.01).
 - Solange der Token-Scope nicht zum App-Scope passt, rendert der Inhaltsbereich nichts (verhindert 403-Anfragen).
 - Nach Initialisierung: stimmt der Token-Scope nicht mit dem Scope der aktuellen App überein (z. B. weil der Benutzer keinen Zugriff auf das Zielmodul hat und auf Home umgeleitet wurde), wird das passende Token aktiviert (Issue #106).
@@ -179,11 +186,13 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Neue Tokens sind in `tokenState` und im Speicher abgelegt; Ablauf-Timer sind neu geplant.
 
 **Standardablauf:**
+
 1. Portal sendet `grant_type=refresh_token` mit Scope und Sprache an `/Authorization/{instance}/Token`.
 2. Es empfängt neue Access-/Refresh-Token.
 3. Portal setzt beide im `tokenState`; abhängige Logik (Navigation, Timer) wird benachrichtigt.
 
 **Alternative Abläufe:**
+
 - 1a. Kein Refresh-Token/keine Instanz vorhanden → Weiterleitung zum Login (UC-1.01).
 - 2a. Erneuerung schlägt fehl → Weiterleitung zum Login (UC-1.01).
 
@@ -215,17 +224,20 @@ flowchart LR
 **Vorbedingungen:** Gültiges, noch nicht abgelaufenes Token ist gesetzt.
 
 **Invarianten:**
+
 - Pro Scope wird ein Token nur von einem Tab gleichzeitig erneuert (Lock `bkdTokenRenewal_{scope}`).
 - Kein Erneuerungs-Loop bei Tokens, die bereits fast abgelaufen empfangen werden (Timer wartet bis zum tatsächlichen Ablauf + 1 s).
 
 **Nachbedingung / Ergebnis:** Alle Tabs verwenden das erneuerte Token.
 
 **Standardablauf:**
+
 1. Timer löst aus; der Tab erwirbt das Lock für den Scope.
 2. Er liest das gespeicherte Token; ist es (fast) abgelaufen, erneuert er es (UC-1.03).
 3. Der Timer wird mit dem neuen Token neu geplant.
 
 **Alternative Abläufe:**
+
 - 2a. Ein anderer Tab hat bereits erneuert (gespeichertes Token ist noch gültig) → Tab übernimmt das gespeicherte Token ohne Anfrage.
 - Bereits abgelaufene Tokens werden nicht per Timer geplant (Behandlung in UC-1.02).
 
@@ -259,11 +271,13 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Alle Access-/Refresh-Tokens (alle Scopes) und Ablauf-Timer sind entfernt; der Benutzer befindet sich im Login, der nach erneuter Anmeldung auf Home landet.
 
 **Standardablauf:**
+
 1. Portal sendet Logout-Request mit dem Access-Token an `/Authorization/{instance}/Logout`.
 2. Portal löscht alle Tokens und stoppt Erneuerungs-Timer.
 3. Portal leitet mit Scope/Sprache des letzten Tokens zum Login weiter; Redirect-Ziel ist Home.
 
 **Alternative Abläufe:**
+
 - 1a. Die API antwortet mit HTML (JSON-Syntaxfehler) → Fehler wird ignoriert, Ablauf wird fortgesetzt (Schritte 2–3).
 - 1b. Anderer Fehler → Fehler wird weitergereicht; Tokens werden dennoch gelöscht (Schritte 2–3 im `finally`).
 - Kein Token/Scope/Locale vorhanden → keine Aktion.
@@ -296,17 +310,20 @@ flowchart LR
 **Vorbedingungen:** Benutzer ist angemeldet; Instanz-ID im Token vorhanden.
 
 **Invarianten:**
+
 - Footer- und «ungruppierte» Einträge (Home, Mein Profil, Einstellungen, Fotoliste, Noteneingabe) werden bei der Auflösung nicht gefiltert.
 - Gruppen ohne sichtbare Einträge werden nicht angezeigt.
 
 **Nachbedingung / Ergebnis:** `portalState.navigation` enthält nur erlaubte Gruppen/Einträge (siehe Anhang A).
 
 **Standardablauf:**
+
 1. Portal lädt Rollen und Berechtigungen (`/UserSettings/?expand=AccessInfo`).
 2. Pro Eintrag prüft es: Instanz-Einschränkung (`deniedInstanceIds`) und mind. eine passende Rolle/Berechtigung aus `allowedRolesOrPermissions` (`null` = für alle).
 3. Erlaubte Einträge werden nach Gruppen (Unterricht, Absenzen, Aus-/Weiterbildung, Angebote, Administration) in der Navigation dargestellt (Desktop-Dropdowns, Mobile-Menü).
 
 **Alternative Abläufe:**
+
 - 1a. Während einer aktiven Stellvertretung werden anstelle der eigenen Rollen die `holder_roles` aus dem Token verwendet (siehe UC-4.02).
 - 1b. Rollen-Laden schlägt fehl → keine Navigation (nicht dokumentierter Fehlerpfad).
 
@@ -340,12 +357,14 @@ flowchart LR
 **Nachbedingung / Ergebnis:** URL (`?locale=…&module=…#/pfad`), Dokumenttitel (`Eintrag ― Instanzname`) und eingebettete App entsprechen dem gewählten Eintrag.
 
 **Standardablauf:**
+
 1. Benutzer klickt einen Eintrag; `navigationItemKey` wird gesetzt.
 2. Portal bestimmt Eintrag, Gruppe und App; setzt den App-Pfad (`appPath`) auf den Standardpfad des Eintrags, ausser der Benutzer befindet sich bereits innerhalb des Moduls.
 3. Bei geändertem Scope wird das passende Token aktiviert (UC-1.02).
 4. Der Dokumenttitel wird aktualisiert, die App wird geladen (UC-3.01).
 
 **Alternative Abläufe:**
+
 - 1a. Unbekannter oder nicht erlaubter `module`-Parameter → Umleitung auf Home.
 - 1b. Direktaufruf mit App-Pfad im URL-Hash → Pfad wird als Start-Pfad übernommen, sofern er zum Eintrag passt.
 - 2a. Der Eintrag wird über die am längsten passende `appPath` bestimmt (spezifischere Module gewinnen, z. B. `/events/study-courses` vor `/events`).
@@ -380,11 +399,13 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Portal-State (Sprache, Modul, App-Pfad) entspricht der Ziel-URL.
 
 **Standardablauf:**
+
 1. Portal wartet, bis die Initialisierung abgeschlossen ist.
 2. Es entfernt unbenutzte Query-Parameter und setzt Sprache, Modul, App-Pfad aus der URL.
 3. Bei Hash-Änderung im Browser wird der App-Pfad im iFrame aktualisiert.
 
 **Alternative Abläufe:**
+
 - 2a. Kein `module`-Parameter → Home.
 - 2b. Hash ist leer (`#`, `#/`) oder passt nicht zum Eintrag → Standardpfad des Eintrags.
 
@@ -414,6 +435,7 @@ flowchart LR
 **Auslöser:** Auswahl eines Navigationseintrags (UC-2.02) oder Portalstart.
 
 **Vorbedingungen:**
+
 - Das aktive Token hat den Scope der App.
 - Das Gerät ist online.
 
@@ -422,12 +444,14 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Die App läuft im iFrame (`/{root}{appPath}`) mit Portal-Padding; je nach App rendert das Portal einen H1 mit dem Eintragsnamen.
 
 **Standardablauf:**
+
 1. Portal prüft Scope des Tokens gegen den App-Scope.
 2. Es rendert optional die H1-Überschrift (Apps mit `heading: true`).
 3. Es rendert das iFrame und injiziert horizontales/unteres Padding in das App-Dokument.
 4. Die App liest das Access-Token aus dem sessionStorage (`CLX.LoginToken`) und ruft die Evento-API auf.
 
 **Alternative Abläufe:**
+
 - 1a. Scope passt nicht → leerer Inhalt, bis das richtige Token aktiviert wurde.
 - 1b. Offline → siehe UC-7.04.
 - Footer-Einträge (App `footer`) werden nicht im iFrame, sondern als Portal-Komponenten gerendert.
@@ -460,11 +484,13 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Browser-URL-Hash und Navigationszustand spiegeln den App-Zustand.
 
 **Standardablauf:**
+
 1. `iframe.js` meldet `bkdAppPushState` / `bkdAppReplaceState` / `bkdAppHashChange` an das Portal.
 2. Portal aktualisiert den URL-Hash (push bzw. replace).
 3. Wechselt die App in ein Modul eines anderen Navigationseintrags, wird der aktive Eintrag angepasst, ohne die App neu zu laden.
 
 **Alternative Abläufe:**
+
 - 3a. Gleicher Eintrag → nur der `appPath` wird aktualisiert.
 - Benutzer ändert den Hash im Browser → Portal aktualisiert den iFrame-Pfad.
 
@@ -494,6 +520,7 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Das iFrame hat die Höhe des App-Inhalts.
 
 **Standardablauf:**
+
 1. `iframe.js` erkennt Höhenänderungen (ResizeObserver/MutationObserver).
 2. Es sendet `bkdAppResize` mit der neuen Höhe.
 3. Portal setzt die Höhe des iFrames.
@@ -524,6 +551,7 @@ flowchart LR
 **Auslöser:** Anzeige des Headers (Service-Navigation).
 
 **Vorbedingungen:**
+
 - Benutzer ist angemeldet.
 - Aktuelle App hat den Scope `Tutoring` (Restriktion von SLH, Issue #206).
 - Es existiert mindestens eine aktuelle Stellvertretung.
@@ -533,11 +561,13 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Der Schalter «Stellvertretung ausüben» (bzw. Name des vertretenen Lehrers) ist sichtbar, die Liste ist nach Name der vertretenen Person sortiert.
 
 **Standardablauf:**
+
 1. Portal lädt `/TeacherSubstitutions/current`.
 2. Es filtert Einträge mit `DateFrom` in der Zukunft aus und sortiert nach `Holder`.
 3. Es bestimmt anhand des Token-Claims `substitution_id` die aktive Stellvertretung und markiert sie.
 
 **Alternative Abläufe:**
+
 - 1a. Scope ≠ `Tutoring` oder keine Stellvertretungen → Schalter wird nicht angezeigt.
 
 ---
@@ -572,6 +602,7 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Portal arbeitet mit einem Token mit `substitution_id` und `holder_roles`; Navigation zeigt die Einträge der vertretenen Person; der Schalter ist rot hervorgehoben und zeigt deren Namen.
 
 **Standardablauf:**
+
 1. Benutzer wählt eine Person; Dropdown schliesst.
 2. Portal sendet per Formular-POST an `/Authorization/Substitutions/{id}/start` das Access-Token und die Home-URL als `redirect_uri`.
 3. OAuth-Server leitet mit `access_token`, `expires_in`, `refresh_token` in der URL zurück.
@@ -579,6 +610,7 @@ flowchart LR
 5. Navigation wird aus den `holder_roles` neu aufgebaut.
 
 **Alternative Abläufe:**
+
 - 1a. Es ist bereits eine Stellvertretung aktiv → keine Aktion.
 
 ---
@@ -611,11 +643,13 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Token ohne Substitutionsdaten; Navigation zeigt wieder die eigenen Einträge.
 
 **Standardablauf:**
+
 1. Benutzer löst «Beenden» aus.
 2. Portal sendet POST an `/Authorization/Substitutions/{id}/stop` mit Access-Token und Home-URL.
 3. Rücksprung und Token-Übernahme wie in UC-4.02 (Schritte 3–5).
 
 **Alternative Abläufe:**
+
 - 1a. Keine Stellvertretung aktiv → keine Aktion.
 - Auf grossen Bildschirmen beendet der Klick auf den Schalter direkt; sonst öffnet er das Dropdown.
 
@@ -649,11 +683,13 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Zähler (rotes Badge) und Liste entsprechen den gespeicherten Benachrichtigungen.
 
 **Standardablauf:**
+
 1. Portal lädt `/UserSettings/Cst` und liest den Eintrag `notificationData` (JSON-Liste aus `id`, `subject`, `body`).
 2. Es zeigt die Anzahl als Badge.
 3. Benutzer öffnet das Dropdown und sieht die bereinigten Benachrichtigungen.
 
 **Alternative Abläufe:**
+
 - 1a. Ladefehler → Dropdown zeigt «Fehler beim Laden der Benachrichtigungen».
 - 1b. Ladevorgang läuft → Lade-Indikator.
 - 3a. Keine Einträge → «Keine Benachrichtigungen».
@@ -689,6 +725,7 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Die verbleibende Liste ist per `PATCH /UserSettings/Cst` gespeichert und in der Anzeige aktualisiert.
 
 **Standardablauf:**
+
 1. Benutzer löscht eine (oder alle) Benachrichtigung(en).
 2. Portal filtert die Liste lokal und aktualisiert die Anzeige.
 3. Portal sendet die verbleibende Liste an die API.
@@ -729,12 +766,14 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Portal-Texte, `<html lang>`, URL-Parameter `locale` und gespeicherte Sprache (`uiCulture`) sind aktualisiert; ein Token in der neuen Sprache ist aktiv.
 
 **Standardablauf:**
+
 1. Benutzer wählt die Sprache.
 2. Portal lädt die Übersetzungen, setzt `lang` und URL-Parameter.
 3. Es speichert die Sprache für Legacy-Apps und aktiviert ein Token mit der neuen `culture_info` (UC-1.02).
 4. Die App im iFrame übernimmt die Sprache (`iframe.js`).
 
 **Alternative Abläufe:**
+
 - 3a. Kein Token in der neuen Sprache und kein Refresh möglich → Login mit der neuen Sprache (UC-1.01).
 - 2a. Laden der Übersetzung wird durch einen Redirect unterbrochen → Warnung, kein Abbruch.
 
@@ -766,10 +805,12 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Aktive Sprache ∈ `allowedLocales`; Instanzname (`Evento | {Instanzname}`) wird als Titel angezeigt.
 
 **Standardablauf:**
+
 1. Portal lädt `/Configurations/SchoolAppNavigation` (`instanceName`, `guiLanguage`).
 2. Ist die aktive Sprache nicht erlaubt, wird die erste erlaubte Sprache gesetzt.
 
 **Alternative Abläufe:**
+
 - 1a. Laden schlägt fehl → Warnung, Standardverhalten (alle Sprachen).
 
 ---
@@ -802,6 +843,7 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Initiale Sprache steht fest.
 
 **Standardablauf:**
+
 1. Prüfe URL-Parameter `locale`.
 2. Sonst: Redirect-URI aus dem Login-State (Rückkehr vom OAuth-Login).
 3. Sonst: Sprache des zuletzt verwendeten Access-Tokens.
@@ -839,6 +881,7 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Ziel wurde aufgerufen.
 
 **Standardablauf:**
+
 1. Benutzer öffnet das Menü.
 2. Wählt «Mein Profil» / «Einstellungen» → Navigation (UC-2.02).
 3. «Video-Tutorials» öffnet die sprachabhängige YouTube-Playlist (de/fr) in neuem Tab.
@@ -878,6 +921,7 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Gewählter Eintrag ist geöffnet, Menü geschlossen.
 
 **Standardablauf:**
+
 1. Benutzer öffnet das Menü und klappt Gruppen auf.
 2. Wählt einen Eintrag, einen Benutzermenü-Eintrag oder eine Sprache → entsprechende UCs (UC-2.02, UC-6.04, UC-6.01).
 
@@ -915,6 +959,7 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Statischer, übersetzter Inhalt ist sichtbar.
 
 **Standardablauf:**
+
 1. Besucher ruft die URL auf.
 2. Portal (unrestricted) bestimmt die Sprache und rendert Header, Inhalt und Footer.
 
@@ -948,6 +993,7 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Der Inhalt wird als Portal-Komponente dargestellt.
 
 **Standardablauf:**
+
 1. Benutzer klickt Footer-Link → Navigation (UC-2.02) mit `module=contact|legal|imprint`.
 2. Inhaltsbereich rendert die zugehörige Komponente.
 
@@ -981,6 +1027,7 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Portal ist als App startbar.
 
 **Standardablauf:**
+
 1. Browser lädt Web-Manifest und Service Worker.
 2. Service Worker cached Shell-Assets.
 3. Benutzer installiert das Portal.
@@ -1015,6 +1062,7 @@ flowchart LR
 **Nachbedingung / Ergebnis:** Online: App wird geladen.
 
 **Standardablauf:**
+
 1. Portal erkennt Offline-Status und zeigt «Offline – Keine Verbindung vorhanden.».
 2. Verbindung kehrt zurück → Portal lädt die Seite neu.
 
@@ -1026,32 +1074,32 @@ flowchart LR
 
 Alle Einträge haben `deniedInstanceIds: null` (keine Instanz-Einschränkung konfiguriert). «alle» = `allowedRolesOrPermissions: null`.
 
-| Gruppe | Schlüssel | Bezeichnung | App (Scope) | Erforderliche Rolle/Berechtigung (eine davon) |
-| --- | --- | --- | --- | --- |
-| – | `home` | Home | schulverwaltung (Tutoring) | alle |
-| – | `myProfile` | Mein Profil | schulverwaltung (Tutoring) | alle |
-| – | `mySettings` | Einstellungen | schulverwaltung (Tutoring) | alle |
-| – | `photoList` | Fotoliste | fotoliste (Tutoring) | TeacherRole |
-| – | `inputGrades` | Noteneingabe | noteneingabe (Tutoring) | TeacherRole |
-| Unterricht | `presenceControl` | Präsenzkontrolle | schulverwaltung (Tutoring) | TeacherRole, LessonTeacherRole |
-| Unterricht | `currentEvents` | Aktuelle Fächer | schulverwaltung (Tutoring) | TeacherRole, LessonTeacherRole, ClassTeacherRole |
-| Unterricht | `tests` | Tests und Bewertung | schulverwaltung (Tutoring) | TeacherRole, LessonTeacherRole |
-| Unterricht | `substitutionsAssign` | Stellvertretung erfassen | stellvertretung (Tutoring) | TeacherRole, LessonTeacherRole |
-| Unterricht | `substitutionsExecute` | Stellvertretung ausüben | stellvertretung (Tutoring) | TeacherRole, LessonTeacherRole |
-| Absenzen | `openAbsences` | Offene Absenzen entschuldigen | schulverwaltung (Tutoring) | TeacherRole, LessonTeacherRole, ClassTeacherRole |
-| Absenzen | `editAbsences` | Absenzen bearbeiten | schulverwaltung (Tutoring) | Teacher-/LessonTeacher-/ClassTeacherRole, AbsenceAdministratorRole, SchoolLeaderRole, DepartmentLeaderRole |
-| Absenzen | `evaluateAbsences` | Absenzen auswerten | schulverwaltung (Tutoring) | wie `editAbsences` |
-| Aus-/Weiterbildung | `myAbsences` | Absenzen | schulverwaltung (Tutoring) | StudentRole |
-| Aus-/Weiterbildung | `myGrades` | Noten | schulverwaltung (Tutoring) | StudentRole |
-| Aus-/Weiterbildung | `myDossier` | Dossier | schulverwaltung (Tutoring) | StudentRole |
-| Angebote | `coursesAndEvents` | Kurse und Veranstaltungen | kursausschreibung (Public) | alle |
-| Angebote | `internalTraining` | Schulinterne Weiterbildung | kursausschreibungIntern (Public) | Teacher-/LessonTeacher-/ClassTeacherRole, AbsenceAdministratorRole, SubstituteAdministratorRole, Reservations |
-| Angebote | `reservations` | Räume und Geräte reservieren | reservation (NG) | Reservations |
-| Administration | `substitutionsAdmin` | Stellvertretungen administrieren | stellvertretung (Tutoring) | SubstituteAdministratorRole |
-| Administration | `personSearch` | Personen und Institutionen suchen | schulleiterPersonen (NG) | PersonRight |
-| Administration | `studyCourses` | Aufnahmeverfahren | schulverwaltungScopeNg (NG) | RegistrationRightWeiterbildungMAS, RegistrationRightAusbildungStudiengang |
-| Administration | `import` | Daten einlesen | schulverwaltungScopeNg (NG) | PersonRight oder eine der `RegistrationRight*`-Berechtigungen (Aus-/Weiterbildung) |
-| Footer | `contact`, `legal`, `imprint` | Kontakt, Rechtliche Hinweise, Impressum | footer (Public) | alle |
+| Gruppe             | Schlüssel                     | Bezeichnung                             | App (Scope)                      | Erforderliche Rolle/Berechtigung (eine davon)                                                                 |
+| ------------------ | ----------------------------- | --------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| –                  | `home`                        | Home                                    | schulverwaltung (Tutoring)       | alle                                                                                                          |
+| –                  | `myProfile`                   | Mein Profil                             | schulverwaltung (Tutoring)       | alle                                                                                                          |
+| –                  | `mySettings`                  | Einstellungen                           | schulverwaltung (Tutoring)       | alle                                                                                                          |
+| –                  | `photoList`                   | Fotoliste                               | fotoliste (Tutoring)             | TeacherRole                                                                                                   |
+| –                  | `inputGrades`                 | Noteneingabe                            | noteneingabe (Tutoring)          | TeacherRole                                                                                                   |
+| Unterricht         | `presenceControl`             | Präsenzkontrolle                        | schulverwaltung (Tutoring)       | TeacherRole, LessonTeacherRole                                                                                |
+| Unterricht         | `currentEvents`               | Aktuelle Fächer                         | schulverwaltung (Tutoring)       | TeacherRole, LessonTeacherRole, ClassTeacherRole                                                              |
+| Unterricht         | `tests`                       | Tests und Bewertung                     | schulverwaltung (Tutoring)       | TeacherRole, LessonTeacherRole                                                                                |
+| Unterricht         | `substitutionsAssign`         | Stellvertretung erfassen                | stellvertretung (Tutoring)       | TeacherRole, LessonTeacherRole                                                                                |
+| Unterricht         | `substitutionsExecute`        | Stellvertretung ausüben                 | stellvertretung (Tutoring)       | TeacherRole, LessonTeacherRole                                                                                |
+| Absenzen           | `openAbsences`                | Offene Absenzen entschuldigen           | schulverwaltung (Tutoring)       | TeacherRole, LessonTeacherRole, ClassTeacherRole                                                              |
+| Absenzen           | `editAbsences`                | Absenzen bearbeiten                     | schulverwaltung (Tutoring)       | Teacher-/LessonTeacher-/ClassTeacherRole, AbsenceAdministratorRole, SchoolLeaderRole, DepartmentLeaderRole    |
+| Absenzen           | `evaluateAbsences`            | Absenzen auswerten                      | schulverwaltung (Tutoring)       | wie `editAbsences`                                                                                            |
+| Aus-/Weiterbildung | `myAbsences`                  | Absenzen                                | schulverwaltung (Tutoring)       | StudentRole                                                                                                   |
+| Aus-/Weiterbildung | `myGrades`                    | Noten                                   | schulverwaltung (Tutoring)       | StudentRole                                                                                                   |
+| Aus-/Weiterbildung | `myDossier`                   | Dossier                                 | schulverwaltung (Tutoring)       | StudentRole                                                                                                   |
+| Angebote           | `coursesAndEvents`            | Kurse und Veranstaltungen               | kursausschreibung (Public)       | alle                                                                                                          |
+| Angebote           | `internalTraining`            | Schulinterne Weiterbildung              | kursausschreibungIntern (Public) | Teacher-/LessonTeacher-/ClassTeacherRole, AbsenceAdministratorRole, SubstituteAdministratorRole, Reservations |
+| Angebote           | `reservations`                | Räume und Geräte reservieren            | reservation (NG)                 | Reservations                                                                                                  |
+| Administration     | `substitutionsAdmin`          | Stellvertretungen administrieren        | stellvertretung (Tutoring)       | SubstituteAdministratorRole                                                                                   |
+| Administration     | `personSearch`                | Personen und Institutionen suchen       | schulleiterPersonen (NG)         | PersonRight                                                                                                   |
+| Administration     | `studyCourses`                | Aufnahmeverfahren                       | schulverwaltungScopeNg (NG)      | RegistrationRightWeiterbildungMAS, RegistrationRightAusbildungStudiengang                                     |
+| Administration     | `import`                      | Daten einlesen                          | schulverwaltungScopeNg (NG)      | PersonRight oder eine der `RegistrationRight*`-Berechtigungen (Aus-/Weiterbildung)                            |
+| Footer             | `contact`, `legal`, `imprint` | Kontakt, Rechtliche Hinweise, Impressum | footer (Public)                  | alle                                                                                                          |
 
 ## Anhang B: Hinweise zur Analyse
 
