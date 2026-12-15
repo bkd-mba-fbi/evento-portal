@@ -98,8 +98,7 @@ export class SubstitutionsToggle extends LitElement {
   private availableSubstitutions: ReadonlyArray<Substitution> = [];
 
   @state()
-  private activeSubstitution: Pick<Substitution, "Id" | "Holder"> | null =
-    null;
+  private activeSubstitution: Pick<Substitution, "Id" | "Holder"> | null = null;
 
   private dropdown = new DropdownController(this, {
     queryToggleElement: () => this.toggleElement ?? null,
