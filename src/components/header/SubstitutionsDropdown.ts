@@ -14,7 +14,7 @@ export class SubstitutionsDropdown extends LitElement {
   availableSubstitutions: ReadonlyArray<Substitution> = [];
 
   @property()
-  activeSubstitution: Substitution | null = null;
+  activeSubstitution: Pick<Substitution, "Id"> | null = null;
 
   @property()
   open = false;

@@ -98,7 +98,8 @@ export class SubstitutionsToggle extends LitElement {
   private availableSubstitutions: ReadonlyArray<Substitution> = [];
 
   @state()
-  private activeSubstitution: Substitution | null = null;
+  private activeSubstitution: Pick<Substitution, "Id" | "Holder"> | null =
+    null;
 
   private dropdown = new DropdownController(this, {
     queryToggleElement: () => this.toggleElement ?? null,
@@ -132,7 +133,8 @@ export class SubstitutionsToggle extends LitElement {
 
     const activeId = this.getActiveSubstitutionId();
     this.activeSubstitution =
-      this.availableSubstitutions.find((s) => s.Id === activeId) ?? null;
+      this.availableSubstitutions.find((s) => s.Id === activeId) ??
+      (activeId !== null ? { Id: activeId, Holder: "" } : null);
   }
 
   private isNotInFuture(substitution: Substitution): boolean {
@@ -178,7 +180,10 @@ export class SubstitutionsToggle extends LitElement {
     this.redirect(this.activeSubstitution, "stop");
   }
 
-  private redirect(substitution: Substitution, action: "start" | "stop"): void {
+  private redirect(
+    substitution: Pick<Substitution, "Id">,
+    action: "start" | "stop",
+  ): void {
     const { oAuthServer, oAuthPrefix } = getEnvSettings();
     const url = `${oAuthServer}/${oAuthPrefix}/Authorization/Substitutions/${substitution.Id}/${action}`;
     submit("POST", url, {
@@ -213,7 +218,12 @@ export class SubstitutionsToggle extends LitElement {
   }
 
   render() {
-    if (!this.isAllowed() || this.availableSubstitutions.length === 0) return;
+    if (
+      !this.isAllowed() ||
+      (this.availableSubstitutions.length === 0 && !this.activeSubstitution)
+    ) {
+      return;
+    }
 
     return html`
       <button
