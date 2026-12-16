@@ -234,6 +234,27 @@ describe("Substitutions", () => {
           cy.get("@startRequest").should("not.have.been.called");
         });
       });
+
+      it("stops an active substitution missing from the API from the dropdown", () => {
+        cy.intercept(
+          "GET",
+          "https://eventotest.api/restApi/TeacherSubstitutions/current",
+          [],
+        );
+        cy.visitPortal("/index.html");
+        cy.get('[aria-label="Stellvertretung beenden"]').as("toggle");
+
+        cy.get("@toggle").click();
+        cy.get("#substitutions-menu")
+          .as("dropdown")
+          .within(() => {
+            cy.contains("button", "Stellvertretung beenden")
+              .should("be.visible")
+              .click();
+          });
+        cy.get("@stopRequest").should("have.been.called");
+        cy.get("@startRequest").should("not.have.been.called");
+      });
     });
   });
 });
