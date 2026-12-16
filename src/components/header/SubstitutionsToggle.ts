@@ -204,7 +204,8 @@ export class SubstitutionsToggle extends LitElement {
   }
 
   private getLabel(): string {
-    return this.activeSubstitution?.Holder || msg("Stellvertretung ausüben");
+    if (!this.activeSubstitution) return msg("Stellvertretung ausüben");
+    return this.activeSubstitution.Holder || msg("Stellvertretung beenden");
   }
 
   /**
