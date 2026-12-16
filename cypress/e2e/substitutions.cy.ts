@@ -135,6 +135,22 @@ describe("Substitutions", () => {
         cy.get("@stopRequest").should("have.been.called");
         cy.get("@startRequest").should("not.have.been.called");
       });
+
+      it("labels an active substitution missing from the API as a stop action", () => {
+        cy.intercept(
+          "GET",
+          "https://eventotest.api/restApi/TeacherSubstitutions/current",
+          [],
+        );
+        cy.visitPortal("/index.html");
+
+        cy.contains("button", "Stellvertretung beenden")
+          .should("have.attr", "aria-label", "Stellvertretung beenden")
+          .as("toggle");
+        cy.get("@toggle").click();
+        cy.get("@stopRequest").should("have.been.called");
+        cy.get("@startRequest").should("not.have.been.called");
+      });
     });
   });
 
